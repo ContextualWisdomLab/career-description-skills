@@ -12,3 +12,9 @@
 - 구조 검증, 상대 링크 확인, 변경된 동작의 합성 사례 적용을 수행한다. 결과는 관찰한 범위에서만 보고한다. 실제 채용 효과를 검증했거나 타당성을 입증했다고 주장하지 않는다.
 - 새 기능·실행 스크립트·자동화는 반복 필요가 확인될 때만 추가한다. 사용자 요청 없이 외부 지원서 전송·공개 범위 변경을 하지 않는다.
 - 다른 작업자의 파일과 변경을 보존하고 강제 푸시하지 않는다. 커밋과 원격 게시 상태를 구분해 보고한다.
+
+## GitHub CLI check polling
+
+- Do not run `gh run watch` or `gh pr checks --watch` concurrently across agents, shells, or repositories. If a long-running watcher is necessary, serialize it: only one active watcher for the shared GitHub account.
+- Prefer spaced one-shot `gh pr checks` or `gh run view` calls. Coordinate polling ownership, avoid tight retry loops, and never report an in-progress check as passed.
+- Concurrent watcher traffic can trigger GitHub HTTP 403/secondary rate limits. Stop duplicate watchers, respect `Retry-After` or rate-limit reset and back off before retrying; distinguish rate limiting from authorization failure. Do not log out, rotate credentials, or re-authenticate merely because a poll returned 403.
